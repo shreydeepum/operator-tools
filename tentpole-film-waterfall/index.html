@@ -1,0 +1,781 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tentpole Film Waterfall Simulator | SD · shreydeepum</title>
+  <meta name="description" content="Why a record box office gross can still fall short of studio break-even. Stress-test exhibitor splits, VFX budgets, and OTT pre-sales." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,600;0,6..72,700;1,6..72,500&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --paper: #FAF7F2;
+      --paper-deep: #F1EBE0;
+      --card: #FFFFFF;
+      --ink: #161513;
+      --ink-soft: #3D3A35;
+      --ink-muted: #6A645B;
+      --rule: #E4DDD2;
+      --rule-dark: #C8BFB0;
+      --vermilion: #C8402C;
+      --vermilion-soft: #FDF1EE;
+      --vermilion-deep: #9E2616;
+      --forest: #1A6B4A;
+      --forest-soft: #ECF6F1;
+      --brass: #B07212;
+      --brass-soft: #FCF5E8;
+      --slate: #8C857B;
+      --serif: 'Newsreader', Georgia, serif;
+      --sans: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      --mono: 'IBM Plex Mono', ui-monospace, monospace;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: var(--paper);
+      color: var(--ink);
+      font-family: var(--sans);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .wrap {
+      width: 100%;
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+
+    header {
+      border-bottom: 1px solid var(--rule);
+      background: var(--paper);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+
+    .masthead {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 0;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: var(--ink);
+    }
+
+    .monogram {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 28px;
+      height: 28px;
+      background: var(--ink);
+      color: var(--paper);
+      font-family: var(--serif);
+      font-weight: 700;
+      font-size: 13px;
+      border-bottom: 3px solid var(--vermilion);
+    }
+
+    .brand-handle {
+      font-family: var(--mono);
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      font-family: var(--mono);
+      font-size: 12px;
+    }
+
+    .nav-links a {
+      color: var(--ink-muted);
+      text-decoration: none;
+      border-bottom: 1px solid transparent;
+    }
+
+    .nav-links a:hover {
+      color: var(--vermilion);
+      border-color: var(--vermilion);
+    }
+
+    .hero {
+      padding: 36px 0 26px;
+      border-bottom: 1px solid var(--rule);
+    }
+
+    .kicker {
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.11em;
+      text-transform: uppercase;
+      color: var(--vermilion);
+      margin-bottom: 10px;
+    }
+
+    h1 {
+      font-family: var(--serif);
+      font-size: clamp(30px, 4.4vw, 46px);
+      font-weight: 600;
+      line-height: 1.08;
+      letter-spacing: -0.02em;
+      margin-bottom: 12px;
+      max-width: 800px;
+    }
+
+    .lead {
+      font-size: 16px;
+      color: var(--ink-soft);
+      max-width: 720px;
+    }
+
+    .presets {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 20px;
+    }
+
+    .preset-btn {
+      font-family: var(--mono);
+      font-size: 12px;
+      font-weight: 600;
+      background: var(--card);
+      color: var(--ink);
+      border: 1px solid var(--rule-dark);
+      padding: 8px 13px;
+      cursor: pointer;
+    }
+
+    .preset-btn:hover {
+      border-color: var(--ink);
+    }
+
+    .preset-btn.active {
+      background: var(--ink);
+      color: var(--paper);
+      border-color: var(--ink);
+    }
+
+    main {
+      padding: 28px 0 56px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 380px 1fr;
+      gap: 24px;
+      align-items: start;
+    }
+
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--rule);
+      padding: 24px;
+    }
+
+    .panel-title {
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--ink-muted);
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--rule);
+      margin-bottom: 18px;
+    }
+
+    .control {
+      margin-bottom: 18px;
+    }
+
+    .control:last-child {
+      margin-bottom: 0;
+    }
+
+    .control-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 6px;
+      gap: 8px;
+    }
+
+    .control label {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .control-val {
+      font-family: var(--mono);
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--vermilion);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--vermilion);
+      cursor: pointer;
+    }
+
+    .hint {
+      font-size: 12px;
+      color: var(--ink-muted);
+      margin-top: 3px;
+    }
+
+    .verdict-banner {
+      padding: 20px 22px;
+      border: 2px solid var(--ink);
+      margin-bottom: 18px;
+    }
+
+    .verdict-banner.red { background: var(--vermilion-soft); border-color: var(--vermilion); }
+    .verdict-banner.amber { background: var(--brass-soft); border-color: var(--brass); }
+    .verdict-banner.green { background: var(--forest-soft); border-color: var(--forest); }
+
+    .verdict-tag {
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      margin-bottom: 4px;
+    }
+
+    .verdict-banner.red .verdict-tag { color: var(--vermilion-deep); }
+    .verdict-banner.amber .verdict-tag { color: var(--brass); }
+    .verdict-banner.green .verdict-tag { color: var(--forest); }
+
+    .verdict-headline {
+      font-family: var(--serif);
+      font-size: 24px;
+      font-weight: 700;
+      line-height: 1.2;
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .kpi-card {
+      background: var(--card);
+      border: 1px solid var(--rule);
+      padding: 16px;
+    }
+
+    .kpi-label {
+      font-family: var(--mono);
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--ink-muted);
+      margin-bottom: 6px;
+    }
+
+    .kpi-num {
+      font-family: var(--serif);
+      font-size: 30px;
+      font-weight: 700;
+      line-height: 1;
+      margin-bottom: 5px;
+    }
+
+    .kpi-sub {
+      font-size: 12px;
+      color: var(--ink-muted);
+    }
+
+    .num-pos { color: var(--forest); }
+    .num-mid { color: var(--brass); }
+    .num-neg { color: var(--vermilion); }
+
+    .wf-card {
+      background: var(--card);
+      border: 1px solid var(--rule);
+      padding: 22px;
+      margin-bottom: 18px;
+    }
+
+    .wf-row {
+      margin-bottom: 16px;
+    }
+
+    .wf-row:last-child {
+      margin-bottom: 0;
+    }
+
+    .wf-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 13px;
+      margin-bottom: 5px;
+      gap: 8px;
+    }
+
+    .wf-meta span {
+      font-family: var(--mono);
+      font-weight: 700;
+      font-size: 12px;
+    }
+
+    .bar-bg {
+      height: 28px;
+      background: var(--paper-deep);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .bar-fill {
+      height: 100%;
+      display: flex;
+      align-items: center;
+      padding-left: 10px;
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 600;
+      color: #FFFFFF;
+      white-space: nowrap;
+      transition: width 0.18s ease;
+    }
+
+    .insight-box {
+      background: var(--ink);
+      color: var(--paper);
+      padding: 18px 20px;
+      border-left: 5px solid var(--vermilion);
+      font-size: 14px;
+      line-height: 1.5;
+      margin-bottom: 14px;
+    }
+
+    .insight-box strong { color: #FF8C78; }
+
+    .copy-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      padding-top: 8px;
+    }
+
+    .copy-btn {
+      font-family: var(--mono);
+      font-size: 12px;
+      font-weight: 600;
+      background: var(--ink);
+      color: var(--paper);
+      border: none;
+      padding: 10px 16px;
+      cursor: pointer;
+    }
+
+    .copy-btn:hover { background: var(--vermilion); }
+
+    .footnote {
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--ink-muted);
+    }
+
+    footer {
+      border-top: 1px solid var(--rule);
+      padding: 20px 0;
+      font-size: 12px;
+      color: var(--ink-muted);
+    }
+
+    .footer-inner {
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    footer a {
+      color: var(--ink);
+      text-decoration: none;
+      border-bottom: 1px solid var(--rule);
+    }
+
+    @media (max-width: 860px) {
+      .grid { grid-template-columns: 1fr; }
+      .kpi-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap masthead">
+      <a class="brand" href="../">
+        <span class="monogram">SD</span>
+        <span class="brand-handle">shreydeepum / operator-tools</span>
+      </a>
+      <div class="nav-links">
+        <a href="../">&larr; All Drops</a>
+        <a href="https://www.linkedin.com/in/shreydeepum" target="_blank" rel="noopener">LinkedIn &nearr;</a>
+      </div>
+    </div>
+  </header>
+
+  <section class="hero">
+    <div class="wrap">
+      <div class="kicker">Drop 03 &middot; Media &amp; Entertainment P&amp;L</div>
+      <h1>Tentpole Film Waterfall Simulator</h1>
+      <p class="lead">
+        Headline box office gross looks huge until taxes, theater splits, and mega-budgets hit the studio P&amp;L. Pick a Nov 2026 release or dial in your own numbers to see where break-even actually sits.
+      </p>
+      <div class="presets">
+        <button class="preset-btn active" data-preset="ramayana">Ramayana: Part 1 (₹ Cr)</button>
+        <button class="preset-btn" data-preset="hexed">Disney's Hexed ($M)</button>
+        <button class="preset-btn" data-preset="hunger">Hunger Games: Sunrise ($M)</button>
+        <button class="preset-btn" data-preset="mid">Mid-Budget Breakout ($M)</button>
+      </div>
+    </div>
+  </section>
+
+  <main>
+    <div class="wrap grid">
+      <div class="panel">
+        <div class="panel-title">Studio Deal Inputs</div>
+
+        <div class="control">
+          <div class="control-top">
+            <label for="gross">Worldwide Box Office Gross</label>
+            <span class="control-val" id="grossVal">₹1,841 Cr</span>
+          </div>
+          <input id="gross" type="range" min="50" max="3500" step="10" value="1841" />
+          <div class="hint">Total ticket sales reported in trade headlines.</div>
+        </div>
+
+        <div class="control">
+          <div class="control-top">
+            <label for="cost">All-In Landing Cost (Prod + VFX + P&amp;A)</label>
+            <span class="control-val" id="costVal">₹1,650 Cr</span>
+          </div>
+          <input id="cost" type="range" min="40" max="2500" step="10" value="1650" />
+          <div class="hint">Reported Part 1 landing cost estimates span ₹1,600 to ₹2,000 Cr.</div>
+        </div>
+
+        <div class="control">
+          <div class="control-top">
+            <label for="share">Studio Net Theatrical Share</label>
+            <span class="control-val" id="shareVal">48%</span>
+          </div>
+          <input id="share" type="range" min="30" max="60" step="1" value="48" />
+          <div class="hint">Blended producer take after GST/VAT and domestic + overseas theater splits.</div>
+        </div>
+
+        <div class="control">
+          <div class="control-top">
+            <label for="ancillary">Non-Theatrical Floor (OTT + Satellite + Music)</label>
+            <span class="control-val" id="ancillaryVal">₹570 Cr</span>
+          </div>
+          <input id="ancillary" type="range" min="0" max="1200" step="10" value="570" />
+          <div class="hint">Streaming, TV rights, music, plus any shared asset amortization across Part 2.</div>
+        </div>
+      </div>
+
+      <div>
+        <div class="verdict-banner amber" id="verdictBanner">
+          <div class="verdict-tag" id="verdictTag">THEATRICAL SHORTFALL</div>
+          <div class="verdict-headline" id="verdictHeadline">Short of break-even in theaters, relying on OTT and overseas windows.</div>
+        </div>
+
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <div class="kpi-label">Net Studio Recovery</div>
+            <div class="kpi-num" id="kpiTotal">₹1,454 Cr</div>
+            <div class="kpi-sub" id="kpiTotalSub">Theatrical + non-theatrical</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Net Studio P&amp;L</div>
+            <div class="kpi-num" id="kpiNet">-₹196 Cr</div>
+            <div class="kpi-sub" id="kpiNetSub">ROI: -11.9% on landing cost</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Break-Even Gross Needed</div>
+            <div class="kpi-num" id="kpiBE">₹2,250 Cr</div>
+            <div class="kpi-sub" id="kpiBESub">Needs +₹409 Cr more ticket sales</div>
+          </div>
+        </div>
+
+        <div class="wf-card">
+          <div class="panel-title">Box Office to Studio Pocket Waterfall</div>
+
+          <div class="wf-row">
+            <div class="wf-meta">
+              <strong>1. Worldwide Gross Ticket Sales</strong>
+              <span id="wfGross">₹1,841 Cr</span>
+            </div>
+            <div class="bar-bg">
+              <div class="bar-fill" id="barGross" style="width: 82%; background: var(--ink);">Headline Gross</div>
+            </div>
+          </div>
+
+          <div class="wf-row">
+            <div class="wf-meta">
+              <strong>2. Taxes &amp; Exhibitor / Theater Cut</strong>
+              <span id="wfCut" style="color: var(--slate);">-₹957 Cr</span>
+            </div>
+            <div class="bar-bg">
+              <div class="bar-fill" id="barCut" style="width: 43%; background: var(--slate);">Stays with theaters &amp; tax</div>
+            </div>
+          </div>
+
+          <div class="wf-row">
+            <div class="wf-meta">
+              <strong>3. Net Theatrical Studio Share</strong>
+              <span id="wfShare" style="color: var(--brass);">₹884 Cr</span>
+            </div>
+            <div class="bar-bg">
+              <div class="bar-fill" id="barShare" style="width: 39%; background: var(--brass);">Producer theatrical inflow</div>
+            </div>
+          </div>
+
+          <div class="wf-row">
+            <div class="wf-meta">
+              <strong>4. Plus Non-Theatrical Rights Floor</strong>
+              <span id="wfAnc" style="color: var(--forest);">+₹570 Cr</span>
+            </div>
+            <div class="bar-bg">
+              <div class="bar-fill" id="barAnc" style="width: 25%; background: var(--forest);">OTT, satellite, music</div>
+            </div>
+          </div>
+
+          <div class="wf-row">
+            <div class="wf-meta">
+              <strong>5. Total Landing Cost to Clear</strong>
+              <span id="wfCost" style="color: var(--vermilion);">₹1,650 Cr</span>
+            </div>
+            <div class="bar-bg">
+              <div class="bar-fill" id="barCost" style="width: 73%; background: var(--vermilion);">Production + VFX + P&amp;A</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="insight-box" id="insightBox">
+          <strong>Studio Takeaway:</strong> At a 48% blended net share, theatrical sales return ₹884 Cr. Even after ₹570 Cr in OTT and satellite rights, the film still needs ₹409 Cr more worldwide gross (around ₹2,250 Cr total) to clear a ₹1,650 Cr landing cost before Part 2 amortization.
+        </div>
+
+        <div class="copy-bar">
+          <button class="copy-btn" id="copyBtn">Copy Studio Math Summary</button>
+          <span class="footnote">Public trade estimates (Nov 2026): Hindustan Times, Indian Express, Forbes, Washington Post.</span>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer>
+    <div class="wrap footer-inner">
+      <span>Built by <a href="https://www.linkedin.com/in/shreydeepum" target="_blank" rel="noopener">Shrey Deepum</a> &middot; Runs 100% in your browser, zero tracking.</span>
+      <a href="../">Back to Operator Tools Hub</a>
+    </div>
+  </footer>
+
+  <script>
+    const PRESETS = {
+      ramayana: {
+        name: 'Ramayana: Part 1',
+        unitPrefix: '₹', unitSuffix: ' Cr',
+        grossMax: 3500, costMax: 2500, ancMax: 1200, step: 10,
+        gross: 1841, cost: 1650, share: 48, ancillary: 570
+      },
+      hexed: {
+        name: "Disney's Hexed",
+        unitPrefix: '$', unitSuffix: 'M',
+        grossMax: 800, costMax: 450, ancMax: 250, step: 5,
+        gross: 120, cost: 300, share: 48, ancillary: 65
+      },
+      hunger: {
+        name: 'Hunger Games: Sunrise on the Reaping',
+        unitPrefix: '$', unitSuffix: 'M',
+        grossMax: 1000, costMax: 450, ancMax: 300, step: 5,
+        gross: 520, cost: 200, share: 50, ancillary: 90
+      },
+      mid: {
+        name: 'Mid-Budget Breakout',
+        unitPrefix: '$', unitSuffix: 'M',
+        grossMax: 600, costMax: 250, ancMax: 150, step: 5,
+        gross: 210, cost: 65, share: 50, ancillary: 35
+      }
+    };
+
+    let state = { ...PRESETS.ramayana };
+
+    const els = {
+      gross: document.getElementById('gross'),
+      cost: document.getElementById('cost'),
+      share: document.getElementById('share'),
+      ancillary: document.getElementById('ancillary'),
+      grossVal: document.getElementById('grossVal'),
+      costVal: document.getElementById('costVal'),
+      shareVal: document.getElementById('shareVal'),
+      ancillaryVal: document.getElementById('ancillaryVal'),
+      verdictBanner: document.getElementById('verdictBanner'),
+      verdictTag: document.getElementById('verdictTag'),
+      verdictHeadline: document.getElementById('verdictHeadline'),
+      kpiTotal: document.getElementById('kpiTotal'),
+      kpiTotalSub: document.getElementById('kpiTotalSub'),
+      kpiNet: document.getElementById('kpiNet'),
+      kpiNetSub: document.getElementById('kpiNetSub'),
+      kpiBE: document.getElementById('kpiBE'),
+      kpiBESub: document.getElementById('kpiBESub'),
+      wfGross: document.getElementById('wfGross'),
+      wfCut: document.getElementById('wfCut'),
+      wfShare: document.getElementById('wfShare'),
+      wfAnc: document.getElementById('wfAnc'),
+      wfCost: document.getElementById('wfCost'),
+      barGross: document.getElementById('barGross'),
+      barCut: document.getElementById('barCut'),
+      barShare: document.getElementById('barShare'),
+      barAnc: document.getElementById('barAnc'),
+      barCost: document.getElementById('barCost'),
+      insightBox: document.getElementById('insightBox'),
+      copyBtn: document.getElementById('copyBtn')
+    };
+
+    function fmt(n) {
+      const sign = n < 0 ? '-' : '';
+      return sign + state.unitPrefix + Math.round(Math.abs(n)).toLocaleString('en-US') + state.unitSuffix;
+    }
+
+    function render() {
+      const theatricalShare = state.gross * (state.share / 100);
+      const exhibitorCut = state.gross - theatricalShare;
+      const totalRecovery = theatricalShare + state.ancillary;
+      const netPL = totalRecovery - state.cost;
+      const roi = state.cost > 0 ? (netPL / state.cost) * 100 : 0;
+
+      // Required gross after ancillary floor
+      const remainingCost = Math.max(0, state.cost - state.ancillary);
+      const breakEvenGross = state.share > 0 ? remainingCost / (state.share / 100) : 0;
+      const grossGap = breakEvenGross - state.gross;
+
+      els.grossVal.textContent = fmt(state.gross);
+      els.costVal.textContent = fmt(state.cost);
+      els.shareVal.textContent = state.share + '%';
+      els.ancillaryVal.textContent = fmt(state.ancillary);
+
+      els.kpiTotal.textContent = fmt(totalRecovery);
+      els.kpiTotalSub.textContent = fmt(theatricalShare) + ' theatrical + ' + fmt(state.ancillary) + ' rights';
+
+      els.kpiNet.textContent = (netPL >= 0 ? '+' : '') + fmt(netPL);
+      els.kpiNet.className = 'kpi-num ' + (netPL >= state.cost * 0.2 ? 'num-pos' : (netPL >= 0 ? 'num-mid' : 'num-neg'));
+      els.kpiNetSub.textContent = 'Studio ROI: ' + (roi >= 0 ? '+' : '') + roi.toFixed(1) + '% on cost';
+
+      els.kpiBE.textContent = fmt(breakEvenGross);
+      els.kpiBESub.textContent = grossGap > 0
+        ? 'Needs +' + fmt(grossGap) + ' more gross'
+        : 'Cleared break-even by ' + fmt(Math.abs(grossGap));
+
+      // Waterfall widths normalized to max(gross, cost, breakEvenGross)
+      const scaleMax = Math.max(state.gross, state.cost, breakEvenGross, 100);
+      const pct = v => Math.max(4, Math.min(100, (v / scaleMax) * 100)).toFixed(1) + '%';
+
+      els.wfGross.textContent = fmt(state.gross);
+      els.wfCut.textContent = '-' + fmt(exhibitorCut);
+      els.wfShare.textContent = fmt(theatricalShare);
+      els.wfAnc.textContent = '+' + fmt(state.ancillary);
+      els.wfCost.textContent = fmt(state.cost);
+
+      els.barGross.style.width = pct(state.gross);
+      els.barCut.style.width = pct(exhibitorCut);
+      els.barShare.style.width = pct(theatricalShare);
+      els.barAnc.style.width = pct(state.ancillary);
+      els.barCost.style.width = pct(state.cost);
+
+      // Verdict
+      if (netPL < 0) {
+        els.verdictBanner.className = 'verdict-banner red';
+        els.verdictTag.textContent = 'UNDERWATER ON PART 1 ALONE';
+        els.verdictHeadline.textContent = 'Still ' + fmt(Math.abs(netPL)) + ' short of studio break-even (needs ' + fmt(breakEvenGross) + ' total gross).';
+      } else if (roi < 25) {
+        els.verdictBanner.className = 'verdict-banner amber';
+        els.verdictTag.textContent = 'THIN MARGIN / LONG-TAIL BET';
+        els.verdictHeadline.textContent = 'Clears cost by ' + fmt(netPL) + ' (' + roi.toFixed(0) + '% ROI), mostly carried by non-theatrical rights.';
+      } else {
+        els.verdictBanner.className = 'verdict-banner green';
+        els.verdictTag.textContent = 'CLEAN STUDIO WINNER';
+        els.verdictHeadline.textContent = 'Clears break-even cleanly with +' + fmt(netPL) + ' net profit (' + roi.toFixed(0) + '% ROI).';
+      }
+
+      if (grossGap > 0) {
+        els.insightBox.innerHTML = '<strong>Studio Takeaway:</strong> Ticket headlines show ' + fmt(state.gross) + ', but after theater cuts (' + (100 - state.share) + '%) only <strong>' + fmt(theatricalShare) + '</strong> reaches the studio. Even with ' + fmt(state.ancillary) + ' in OTT/satellite rights, the project needs <strong>+' + fmt(grossGap) + '</strong> more box office or sequel amortization to turn profitable.';
+      } else {
+        els.insightBox.innerHTML = '<strong>Studio Takeaway:</strong> At ' + fmt(state.gross) + ' worldwide gross and a ' + state.share + '% producer share, theatrical inflow (' + fmt(theatricalShare) + ') plus non-theatrical rights (' + fmt(state.ancillary) + ') puts the studio <strong>+' + fmt(netPL) + '</strong> in the black.';
+      }
+    }
+
+    function applyPreset(key) {
+      state = { ...PRESETS[key] };
+      els.gross.max = state.grossMax;
+      els.cost.max = state.costMax;
+      els.ancillary.max = state.ancMax;
+      els.gross.step = state.step;
+      els.cost.step = state.step;
+      els.ancillary.step = state.step;
+
+      els.gross.value = state.gross;
+      els.cost.value = state.cost;
+      els.share.value = state.share;
+      els.ancillary.value = state.ancillary;
+      render();
+    }
+
+    ['gross', 'cost', 'share', 'ancillary'].forEach(k => {
+      els[k].addEventListener('input', e => {
+        state[k] = Number(e.target.value);
+        document.querySelectorAll('.preset-btn').forEach(b => b.classList.remove('active'));
+        render();
+      });
+    });
+
+    document.querySelectorAll('.preset-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.preset-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        applyPreset(btn.dataset.preset);
+      });
+    });
+
+    els.copyBtn.addEventListener('click', () => {
+      const txt = state.name + ' Studio Waterfall: '
+        + fmt(state.gross) + ' gross -> ' + els.wfShare.textContent + ' net theatrical + ' + fmt(state.ancillary)
+        + ' OTT/rights vs ' + fmt(state.cost) + ' cost = ' + els.kpiNet.textContent
+        + ' (Break-even gross: ' + els.kpiBE.textContent + '). '
+        + 'https://shreydeepum.github.io/operator-tools/tentpole-film-waterfall/';
+      navigator.clipboard?.writeText(txt).then(() => {
+        els.copyBtn.textContent = 'Copied Summary';
+        setTimeout(() => { els.copyBtn.textContent = 'Copy Studio Math Summary'; }, 1800);
+      });
+    });
+
+    applyPreset('ramayana');
+  </script>
+</body>
+</html>
